@@ -1,0 +1,317 @@
+# `inkface/1`: custom faces as JSON
+
+This is the format's published description. Like the faces here, it's dedicated to the public
+domain under [CC0 1.0](LICENSE): use it, copy it, or write your own renderer from it.
+
+A custom face is one JSON document. The InkDesk app reads it, draws it with live data and sends
+the result to the display as an ordinary frame, exactly like a built-in face. The display never
+sees the JSON.
+
+Faces are data, not code. The format has no scripts, no network access and no loops beyond a
+capped repeat, so a face from a stranger can't do anything but draw. App Store guideline 2.5.2
+forbids downloading code, so community faces must stay that way.
+
+The node set is small and plain on purpose. A web previewer or an Android client should render
+the same document the same way. InkDesk's renderer is the reference renderer: it follows the
+layout rules and fonts below, and the app, the hub, this repository's `inkface` tool and the
+[face editor](https://andreisimedre.github.io/inkdesk-faces/editor/) all draw with it.
+
+Files use the extension `.inkface` (UTI `dev.inkdesk.inkface`, which conforms to `public.json`).
+Examples are the gallery's faces, in [`faces/`](faces/).
+
+## A whole face
+
+```json
+{
+  "format": "inkface/1",
+  "id": "dev.inkdesk.focus-clock",
+  "name": "Focus clock",
+  "author": "InkDesk",
+  "version": 1,
+  "description": "A big clock, your next meeting and how many reminders are open.",
+  "settings": ["use24Hour"],
+  "actions": ["completeTopReminder", "refreshNow"],
+  "defaults": { "update": "every15Minutes", "buttonA": "completeTopReminder" },
+  "root": {
+    "vstack": [
+      { "text": "{{now:EEEE d MMMM}}", "size": 20, "weight": "bold" },
+      { "clock": 104, "weight": "bold" },
+      { "rule": 3 },
+      { "if": "calendar.nextEvent",
+        "then": { "text": "{{calendar.nextEvent.start:time}} {{calendar.nextEvent.title}}", "size": 24, "weight": "semibold", "lines": 2 },
+        "else": { "text": "Nothing coming up", "size": 24 } },
+      { "spacer": 0 },
+      { "text": "{{reminders.open.openCount}} open", "size": 18, "weight": "bold" }
+    ],
+    "spacing": 8,
+    "padding": 22
+  }
+}
+```
+
+## Top level
+
+| Field | Required | Type | Meaning |
+|---|---|---|---|
+| `format` | yes | `"inkface/1"` | Any other value is refused. A later format gets a new number |
+| `id` | yes | string | Lower-case, reverse-DNS style, with at least one dot: `^[a-z0-9][a-z0-9-]*(\.[a-z0-9][a-z0-9-]*)+$`, at most 64 characters. Pages store it, so keep it for good. Built-in faces have ids without a dot, so a custom face can never take one |
+| `name` | yes | string, 1–40 characters | Shown in the app |
+| `author` | no | string, up to 40 characters | |
+| `version` | no | integer ≥ 1, default 1 | Bump it when you publish a change. Installing a face whose id is already installed replaces it, after the app asks |
+| `description` | no | string, up to 200 characters | |
+| `bindings` | no | object | Short names for data paths, e.g. `{ "ev": "calendar.nextEvent" }`, then `{{ev.title}}`. A name is `[a-z][A-Za-z0-9]*` and can't hide a root (see Data) |
+| `settings` | no | array | Settings shown in Face settings, from `use24Hour`, `temperatureUnit`, `weeklyGoal`, `weekStart` |
+| `updates` | no | array | Update rules offered, from `onChange`, `every15Minutes`, `hourly`. Default: all three |
+| `actions` | no | array | What Button A can do, from `refreshNow` and `completeTopReminder`. "Nothing" is always offered. `completeTopReminder` needs the face to read `reminders.open` |
+| `defaults` | no | object | A new page's settings: `update`, `buttonA`, `use24Hour`, `temperatureUnit`, `weeklyGoalKm` (5–300), `weekStartsMonday`. `update` and `buttonA` must be ones the face offers. Default update: the first rule offered; default Button A: the first action, or nothing |
+| `root` | yes | node | What to draw |
+
+Unknown fields are refused, at every level, so a typo fails at import instead of drawing wrong.
+
+## Drawing
+
+The face is drawn at 400 × 300 points, one point per panel pixel, black on white, and sent as
+1-bit. The battery badge corner (x 280–400, y 0–20) is covered by the display's battery badge,
+so keep anything important out of it. Use sizes of at least 15 and lines of at least 2: thinner
+strokes break up on the panel.
+
+A node is an object whose type is one of the keys below. The type key holds the node's main
+value; the rest of the node's keys are its properties.
+
+| Node | Main value | Properties |
+|---|---|---|
+| `vstack`, `hstack`, `zstack` | array of nodes (up to 40) | `spacing` (0–200, default 8), `align` (see below) |
+| `text` | template | `size` (8–200, default 20), `weight`, `font`, `lines` (1–10), `align`, `caps`, `minScale` (0.3–1), `color` |
+| `clock` | size (8–200) | `weight`, `color`, `align`. The time as HH:MM in a monospaced font, in a box always as wide as `88:88`; `align` places the box. See Device clock |
+| `icon` | template naming an icon | `size` (8–200, default 24), `weight`, `color` |
+| `progress` | template giving a number | `max` (number or template, default 1), `height` (8–60, default 22) |
+| `rule` | thickness (1–20) | `color`. A line across a `vstack`, or down an `hstack` |
+| `spacer` | minimum length (0–300) | |
+| `box` | node | `border` (0–20), `radius` (0–60), `fill` (`white` or `black`) |
+| `if` | condition (see below) | `then` (node, required), `else` (node) |
+| `each` | data path to a list | `item` (node, required), `max` (1–10, default 3), `spacing` (0–200, default 6). Draws `item` once per element, stacked down the page |
+
+Every node also takes:
+
+- `padding`: 0–200, on all sides.
+- `width` and `height`: a fixed size, 1–400.
+- `wide`: `true` makes the node take the full width.
+
+The other properties take these values:
+
+- **`weight`**: `regular`, `medium`, `semibold`, `bold`, `heavy` or `black`.
+- **`font`**: `sans`, `mono`, `serif` or `rounded`.
+- **`color`**: `black` (default) or `white`, for drawing on a black `box`.
+- **`align`** on `text` and `clock`: `leading`, `center` or `trailing`. It also makes the node take the full width.
+- **`align`** on stacks:
+  - `vstack`: `leading` (default), `center` or `trailing`.
+  - `hstack`: `center` (default), `top`, `bottom` or `baseline`.
+  - `zstack`: `topLeading` (default), `top`, `topTrailing`, `leading`, `center`, `trailing`, `bottomLeading`, `bottom` or `bottomTrailing`.
+- **`caps`**: `true` draws the text in capitals, spaced out, like the built-in faces' headings.
+
+**Fonts.** Faces draw with these open fonts:
+
+| `font` | Family | Weights |
+|---|---|---|
+| `sans` | Inter | all six |
+| `mono` | JetBrains Mono | up to `heavy`; `black` draws as `heavy` |
+| `serif` | Source Serif 4 | all six |
+| `rounded` | Nunito | all six |
+
+`clock` always uses `mono`. Icons come from Phosphor: its regular weight for
+`regular` and `medium`, its bold weight for `semibold` and heavier, drawn at 1.25 times the
+icon's `size` so an icon takes about the room an SF Symbol of that size does.
+
+**Icons** are named from a fixed list, so every renderer can draw them:
+
+- **Weather:** `sun.max`, `moon.stars`, `cloud.sun`, `cloud.moon`, `cloud`, `cloud.fog`, `cloud.drizzle`, `cloud.rain`, `cloud.heavyrain`, `cloud.snow`, `cloud.bolt.rain`.
+- **Everything else:** `checklist`, `circle`, `checkmark.circle`, `calendar`, `clock`, `alarm`, `timer`, `figure.run`, `heart`, `bolt`, `house`, `bell`, `star`, `flag`, `music.note`, `envelope`, `book`, `cup.and.saucer`, `drop`, `flame`, `leaf`, `target`, `umbrella`, `thermometer`, `sunrise`, `sunset`, `wind`, `snowflake`, `printer`, `cart`, `briefcase`, `person`, `location`.
+
+`{{weather.now.symbol}}` always gives a name from the list. A name that isn't on the list is refused at import; one that only turns up at render time draws nothing.
+
+## Layout
+
+A parent offers each child a size, the child takes the size it needs within that, and the parent
+places it. The face is offered 400 × 300 and drawn from the top-left corner.
+
+- **`text`** is as wide as its longest line, and no wider than offered. It wraps at spaces; a
+  word longer than a line breaks between letters. It keeps to `lines`, and to the lines that fit
+  the height offered, but always shows one. Text that doesn't fit ends the last line with `…`.
+  With `minScale`, the size first shrinks, 2% at a time, down to `size × minScale`. A line is the
+  font's ascent, descent and line gap tall, rounded up.
+- **`clock`** is as wide as `88:88` in its font. It is as tall as its digits (the font's cap height) with an eighth of its size above and below, whatever the font's line spacing, so a big clock takes the same room in every renderer.
+- **`icon`** is its glyph's width and the icon font's height at `size`.
+- **`progress`** takes the full width offered and is `height` tall. **`rule`** takes the full
+  width offered (in a `vstack`) or the full height (in an `hstack`), and `thickness` the other way.
+- **`spacer`** takes everything offered along its stack, and at least its minimum; nothing across
+  it. Outside a stack it takes everything offered.
+- **`vstack`** and **`hstack`** offer space to the children whose size changes least between
+  being offered nothing and everything first. Each child is offered an equal share of what is
+  left after the spacing and the children already sized. A stack is as long as its children and
+  the spacing between them, and as wide as its widest child. An `if` that draws nothing, and an
+  icon whose name turns out unknown, take no space and no spacing.
+- **`zstack`** offers every child its whole size, is as big as its biggest child, and places each
+  by `align`.
+- **`align`** on `text` and `clock` takes the full width offered and places the text in it; lines
+  of wrapped text line up the same way.
+- An `hstack` with `align: baseline` lines up its children's first baselines. A node without text
+  has its baseline at its bottom.
+
+Every node's `padding`, `width`/`height` and `wide` apply in that order, from the inside out:
+
+- `padding` offers the node the size less the padding on each side, then adds it back;
+- `width` and `height` offer that size and take it, with the content centred in it;
+- `wide` takes the full width offered, with the content at the leading edge.
+
+A `box` applies its own `padding`, `width`, `height` and `wide` inside its fill and border.
+
+## Data
+
+Text, icons, `progress`, `if` and `each` read data through **templates**: text with `{{path}}` or
+`{{path:format}}` in it. A path names a value:
+
+| Path | Type | Data |
+|---|---|---|
+| `now` | date | The time the face is drawn |
+| `options.use24Hour`, `options.weekStartsMonday` | yes/no | The page's settings |
+| `options.temperatureUnit` | text | `celsius` or `fahrenheit` |
+| `options.weeklyGoalKm` | number | |
+| `health.run.week` | object | This week's runs: `distanceKm`, `runs`, `weekStart` (date) |
+| `health.run.last` | object | The last run: `date`, `distanceKm`, `duration` (seconds), `pace` (seconds per km) |
+| `calendar.nextEvent` | object | `title`, `start`, `end`, `location`, `isAllDay` |
+| `reminders.open` | object | `openCount`, `top` (list of up to 3: `title`, `due`) |
+| `weather.now` | object | `temperature`, `high`, `low` (°C), `precipitationChance` (%), `condition`, `symbol`, `place` |
+| `item`, `index` | | Inside `each`: the current element, and its number from 1 |
+
+A list element is reached by its number from 0: `reminders.open.top.0.title`. Every path is
+checked at import against this table, so a misspelt one fails there.
+
+The app asks for the permissions that the paths a face uses need (Health, Calendar, Reminders,
+location), and draws the face again when that data changes.
+
+**Formats**, after a colon:
+
+- **Dates:**
+  - `time`: `HH:mm` or `h:mm`, following the page's 24-hour setting.
+  - `time24`: always `HH:mm`.
+  - `time12`: `h:mm a`.
+  - `relative`: "in 25 min", "2 h ago".
+  - Anything else is a date pattern such as `EEE d MMM`, up to 40 characters, in English. Its letters are `y` (year: `yy` 26, `y` or `yyyy` 2026), `M` or `L` (month: `M` 12, `MM` 12, `MMM` Dec, `MMMM` December, `MMMMM` D), `d` (day), `E` (`EEE` Mon, `EEEE` Monday, `EEEEE` M, `EEEEEE` Mo), `a` (AM or PM), `H` (hour 0–23), `h` (hour 1–12), `m` (minute) and `s` (second); two letters pad a number to two digits. A longer run than these is refused (`ddd`, `aa`). Spaces and `.,:/-` are kept, and text in single quotes is kept as it is.
+  - Without a format a date shows as `time`.
+- **Numbers:**
+  - `0` to `3`: that many decimal places.
+  - `temp`: converted to the page's temperature unit and rounded. Add the `°` yourself.
+  - `duration`: seconds as `h:mm:ss` or `m:ss`.
+  - `hm`: seconds as whole minutes with units, rounded down: `29 min`, `1 h 12 min`, `2 h`. Use it where `m:ss` could be read as a time of day.
+  - Without a format a number shows whole if it is whole, otherwise with one decimal.
+- **Text:** `upper` or `lower`.
+
+A value that is missing when the face is drawn shows as `–`. Missing means no permission, nothing
+fetched yet, or no next event. Use `if` to draw something better.
+
+**Conditions** in `if` are a path, or `!` and a path. A path is true when its value is present
+and:
+
+- yes/no: yes;
+- a number: not 0;
+- text or a list: not empty;
+- anything else: always true.
+
+`{ "if": "calendar.nextEvent", ... }` draws `then` when there is a next event.
+
+## When a face is drawn again
+
+A face is drawn again and sent when:
+
+- the data it reads changes;
+- its page's update rule comes round (every 15 minutes, hourly);
+- at midnight, if it reads `now`.
+
+A time in a `text` node is only as fresh as the update rule. For a clock that keeps the minute,
+use the `clock` node.
+
+## Device clock
+
+A face with one `clock` node gets the device clock, as Clock + weather does. The app renders the
+node's digits once, and the display updates the time every minute on its own, even with the phone
+away.
+
+This only applies while the page's 24-hour setting is on (the default), because the display swaps
+digits in fixed places. With it off, the clock node shows `h:mm` at the update rule's pace. A face
+can have at most one `clock` node.
+
+## Limits
+
+Each face must stay within these limits:
+
+- the file is at most 64 KiB;
+- at most 300 nodes, nested at most 20 deep;
+- at most 400 characters in one template.
+
+A face that takes longer than 1.5 s to draw on the phone is refused at import. The app has a few
+seconds in the background for each display wake, and every page shares them.
+
+## `inkface/2`: sources (hub pages)
+
+`"format": "inkface/2"` adds two things for faces the hub draws: settings of its own and
+**sources**, which fetch JSON over HTTP. The hub reads `inkface/2`; the app still reads only
+`inkface/1`. Everything above holds, except that `inkface/2` doesn't refuse objects in `settings`
+or the `sources` field. Examples are the gallery's hub faces, in [`faces/`](faces/): the ones
+whose id starts with `dev.inkdesk.hub.`.
+
+```json
+"settings": [
+  "use24Hour",
+  { "id": "moonraker", "kind": "url", "name": "Moonraker address" },
+  { "id": "apiKey", "kind": "secret", "name": "API key (if Moonraker asks for one)" }
+],
+"sources": {
+  "printer": {
+    "http": "{{settings.moonraker}}/printer/objects/query?print_stats&display_status",
+    "headers": { "X-Api-Key": "{{settings.apiKey}}" },
+    "every": 30,
+    "fields": {
+      "state": { "path": "result.status.print_stats.state", "type": "text",
+                 "map": { "printing": "Printing", "paused": "Paused" } },
+      "percent": { "path": "result.status.display_status.progress", "type": "number", "scale": 100 }
+    }
+  }
+}
+```
+
+**Settings** given as objects, up to 8:
+
+| Field | Meaning |
+|---|---|
+| `id` | A letter then letters or digits, up to 32 characters |
+| `kind` | `text`, `url` (an address like `http://192.168.1.20:7125`: scheme, host, port and maybe a path) or `secret` (an API key or token) |
+| `name` | Shown where the setting is asked for, up to 40 characters |
+| `default` | Optional; not for secrets |
+
+Text and url settings can be drawn: `{{settings.place}}`. A secret can only be used by a source.
+
+**Sources**, up to 4, each a data root named by its key (a letter then letters or digits, not a
+name a root already uses, such as `weather`):
+
+| Field | Meaning |
+|---|---|
+| `http` | The address. It reads settings only, as `{{settings.id}}`. Its host is either written out in the face (`https://api.open-meteo.com/...`), or is a `url` setting at the very start, followed by a path. Other settings are percent-encoded where they appear |
+| `headers` | Optional, up to 8, also reading settings only. A header whose setting isn't set is left out. `Host`, `Content-Length`, `Transfer-Encoding` and `Connection` can't be set |
+| `every` | Seconds between fetches, 30 to 86400 |
+| `fields` | 1 to 24 values read from the response, each a name and `{ "path", "type", "scale", "map" }` |
+
+A field's `path` goes down the JSON from the top, with numbers picking list elements
+(`daily.temperature_2m_max.0`). `type` is `text`, `number`, `bool` or `date` (seconds since 1970,
+or an RFC 3339 string). A number may also come as text, as Home Assistant gives every state.
+`scale` multiplies a number. `map` turns raw values, written as text, into the field's values:
+`{ "0": "sun.max", "3": "cloud" }`, or for a `bool`, `{ "printing": true }`. A value that isn't
+in the map, or is missing or of the wrong type, is missing, and draws as `–`.
+
+Every source also has `updated` (a date: when it last answered) and `stale` (yes once it hasn't
+answered for three periods, or never has). `{ "if": "printer.stale", ... }` draws something
+better than old numbers; show `updated` as a time rather than as `relative`, which would redraw
+the page every minute.
+
+**What the hub enforces:** a request goes only to the address built from the face and its
+settings, follows no redirects, and fails after 10 s or past 1 MiB. Its logs show the origin
+(`http://192.168.1.20:7125`), never the path, query or headers.
