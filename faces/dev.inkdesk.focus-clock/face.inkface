@@ -1,0 +1,94 @@
+{
+  "format": "inkface/1",
+  "id": "dev.inkdesk.focus-clock",
+  "name": "Focus clock",
+  "author": "InkDesk",
+  "version": 1,
+  "description": "A big clock, your next meeting and how many reminders are open.",
+  "settings": [
+    "use24Hour"
+  ],
+  "actions": [
+    "completeTopReminder",
+    "refreshNow"
+  ],
+  "defaults": {
+    "update": "every15Minutes",
+    "buttonA": "completeTopReminder"
+  },
+  "bindings": {
+    "ev": "calendar.nextEvent",
+    "todo": "reminders.open"
+  },
+  "root": {
+    "vstack": [
+      {
+        "text": "{{now:EEEE d MMMM}}",
+        "size": 20,
+        "weight": "bold"
+      },
+      {
+        "clock": 104,
+        "weight": "bold"
+      },
+      {
+        "rule": 3
+      },
+      {
+        "if": "ev",
+        "then": {
+          "vstack": [
+            {
+              "text": "{{ev.start:time}} · {{ev.start:relative}}",
+              "size": 18,
+              "weight": "semibold"
+            },
+            {
+              "text": "{{ev.title}}",
+              "size": 26,
+              "weight": "semibold",
+              "lines": 1
+            }
+          ],
+          "spacing": 2
+        },
+        "else": {
+          "text": "Nothing coming up",
+          "size": 24,
+          "weight": "semibold"
+        }
+      },
+      {
+        "spacer": 0
+      },
+      {
+        "hstack": [
+          {
+            "icon": "checklist",
+            "size": 20,
+            "weight": "bold"
+          },
+          {
+            "text": "{{todo.openCount}} open",
+            "size": 20,
+            "weight": "bold"
+          },
+          {
+            "spacer": 0
+          },
+          {
+            "if": "todo.top.0",
+            "then": {
+              "text": "A · done",
+              "size": 16,
+              "weight": "semibold"
+            }
+          }
+        ],
+        "spacing": 8
+      }
+    ],
+    "spacing": 6,
+    "padding": 22
+  }
+}

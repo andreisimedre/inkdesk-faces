@@ -1,0 +1,34 @@
+{
+  "format": "inkface/1",
+  "id": "dev.inkdesk.desk-clock",
+  "name": "Desk clock",
+  "author": "InkDesk",
+  "version": 1,
+  "description": "The time, big, with the date. Reads no data, so a hub can draw it.",
+  "root": {
+    "vstack": [
+      {
+        "text": "{{now:EEEE}}",
+        "size": 22,
+        "weight": "semibold"
+      },
+      {
+        "spacer": 0
+      },
+      {
+        "clock": 120,
+        "weight": "bold",
+        "align": "center"
+      },
+      {
+        "spacer": 0
+      },
+      {
+        "text": "{{now:d MMMM yyyy}}",
+        "size": 22,
+        "align": "center"
+      }
+    ],
+    "padding": 24
+  }
+}

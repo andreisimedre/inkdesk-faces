@@ -1,0 +1,17 @@
+{
+  "_": "Sample data for drawing faces outside the app: the iOS tests' sample data at a fixed time. inkface render reads it with --data.",
+  "now": "2026-12-07T15:18:00+01:00",
+  "data": {
+    "health.run.week": { "distanceKm": 23.4, "runs": 3, "weekStart": "2026-12-03T15:18:00+01:00" },
+    "health.run.last": { "date": "2026-12-06T15:18:00+01:00", "distanceKm": 8.2, "duration": 2530 },
+    "calendar.nextEvent": {
+      "title": "Design review", "start": "2026-12-07T15:48:00+01:00", "end": "2026-12-07T16:48:00+01:00",
+      "location": "Room 3", "isAllDay": false
+    },
+    "reminders.open": { "openCount": 4, "top": [ { "title": "Order EC11 knob" }, { "title": "Print fit test" } ] },
+    "weather.now": {
+      "temperature": 7.4, "high": 9, "low": 2, "precipitationChance": 30,
+      "condition": "Partly cloudy", "symbol": "cloud.sun"
+    }
+  }
+}

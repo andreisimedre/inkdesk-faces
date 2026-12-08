@@ -1,0 +1,186 @@
+{
+  "format": "inkface/2",
+  "id": "dev.inkdesk.hub.clock-weather",
+  "name": "Clock and weather",
+  "author": "InkDesk",
+  "version": 1,
+  "description": "The time, today's date and the weather for a place, from Open-Meteo.",
+  "settings": [
+    "use24Hour",
+    "temperatureUnit",
+    {
+      "id": "latitude",
+      "kind": "text",
+      "name": "Latitude, like 51.51"
+    },
+    {
+      "id": "longitude",
+      "kind": "text",
+      "name": "Longitude, like -0.13"
+    },
+    {
+      "id": "place",
+      "kind": "text",
+      "name": "Place name to show",
+      "default": ""
+    }
+  ],
+  "sources": {
+    "forecast": {
+      "http": "https://api.open-meteo.com/v1/forecast?latitude={{settings.latitude}}&longitude={{settings.longitude}}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1&timeformat=unixtime",
+      "every": 900,
+      "fields": {
+        "temperature": {
+          "path": "current.temperature_2m",
+          "type": "number"
+        },
+        "high": {
+          "path": "daily.temperature_2m_max.0",
+          "type": "number"
+        },
+        "low": {
+          "path": "daily.temperature_2m_min.0",
+          "type": "number"
+        },
+        "rain": {
+          "path": "daily.precipitation_probability_max.0",
+          "type": "number"
+        },
+        "symbol": {
+          "path": "current.weather_code",
+          "type": "text",
+          "map": {
+            "0": "sun.max",
+            "1": "sun.max",
+            "2": "cloud.sun",
+            "3": "cloud",
+            "45": "cloud.fog",
+            "48": "cloud.fog",
+            "51": "cloud.drizzle",
+            "53": "cloud.drizzle",
+            "55": "cloud.drizzle",
+            "56": "cloud.drizzle",
+            "57": "cloud.drizzle",
+            "61": "cloud.rain",
+            "63": "cloud.rain",
+            "66": "cloud.rain",
+            "80": "cloud.rain",
+            "81": "cloud.rain",
+            "65": "cloud.heavyrain",
+            "67": "cloud.heavyrain",
+            "82": "cloud.heavyrain",
+            "71": "cloud.snow",
+            "73": "cloud.snow",
+            "75": "cloud.snow",
+            "77": "cloud.snow",
+            "85": "cloud.snow",
+            "86": "cloud.snow",
+            "95": "cloud.bolt.rain",
+            "96": "cloud.bolt.rain",
+            "99": "cloud.bolt.rain"
+          }
+        },
+        "condition": {
+          "path": "current.weather_code",
+          "type": "text",
+          "map": {
+            "0": "Clear",
+            "1": "Mostly clear",
+            "2": "Partly cloudy",
+            "3": "Overcast",
+            "45": "Fog",
+            "48": "Fog",
+            "51": "Light drizzle",
+            "53": "Drizzle",
+            "55": "Heavy drizzle",
+            "56": "Freezing drizzle",
+            "57": "Freezing drizzle",
+            "61": "Light rain",
+            "63": "Rain",
+            "65": "Heavy rain",
+            "66": "Freezing rain",
+            "67": "Freezing rain",
+            "71": "Light snow",
+            "73": "Snow",
+            "75": "Heavy snow",
+            "77": "Snow grains",
+            "80": "Showers",
+            "81": "Showers",
+            "82": "Heavy showers",
+            "85": "Snow showers",
+            "86": "Snow showers",
+            "95": "Thunderstorm",
+            "96": "Thunderstorm",
+            "99": "Thunderstorm"
+          }
+        }
+      }
+    }
+  },
+  "root": {
+    "vstack": [
+      {
+        "text": "{{now:EEEE d MMMM}}",
+        "size": 20,
+        "weight": "bold"
+      },
+      {
+        "clock": 104,
+        "weight": "bold"
+      },
+      {
+        "rule": 2
+      },
+      {
+        "if": "forecast.stale",
+        "then": {
+          "text": "No weather right now",
+          "size": 24,
+          "weight": "semibold"
+        },
+        "else": {
+          "hstack": [
+            {
+              "icon": "{{forecast.symbol}}",
+              "size": 44,
+              "weight": "bold"
+            },
+            {
+              "text": "{{forecast.temperature:temp}}°",
+              "size": 48,
+              "weight": "bold"
+            },
+            {
+              "vstack": [
+                {
+                  "text": "{{forecast.condition}}",
+                  "size": 20,
+                  "weight": "semibold"
+                },
+                {
+                  "text": "{{forecast.high:temp}}° / {{forecast.low:temp}}° · {{forecast.rain:0}}% rain",
+                  "size": 18
+                }
+              ],
+              "spacing": 2
+            }
+          ],
+          "spacing": 12
+        }
+      },
+      {
+        "spacer": 0
+      },
+      {
+        "if": "settings.place",
+        "then": {
+          "text": "{{settings.place}}",
+          "size": 16,
+          "caps": true
+        }
+      }
+    ],
+    "spacing": 8,
+    "padding": 22
+  }
+}

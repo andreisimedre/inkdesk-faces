@@ -1,0 +1,1 @@
+{"entity_id": "sensor.living_room_humidity", "state": "46", "attributes": {"friendly_name": "Humidity", "unit_of_measurement": "%", "device_class": "humidity"}, "last_changed": "2026-12-08T09:40:00+00:00"}

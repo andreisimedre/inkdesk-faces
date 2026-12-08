@@ -1,0 +1,190 @@
+{
+  "format": "inkface/2",
+  "id": "dev.inkdesk.hub.home-sensors",
+  "name": "Home sensors",
+  "author": "InkDesk",
+  "version": 1,
+  "description": "Two Home Assistant sensors, such as a temperature and a humidity.",
+  "settings": [
+    {
+      "id": "homeAssistant",
+      "kind": "url",
+      "name": "Home Assistant address"
+    },
+    {
+      "id": "token",
+      "kind": "secret",
+      "name": "Long-lived access token"
+    },
+    {
+      "id": "first",
+      "kind": "text",
+      "name": "First sensor (entity id)"
+    },
+    {
+      "id": "second",
+      "kind": "text",
+      "name": "Second sensor (entity id)"
+    }
+  ],
+  "sources": {
+    "first": {
+      "http": "{{settings.homeAssistant}}/api/states/{{settings.first}}",
+      "headers": {
+        "Authorization": "Bearer {{settings.token}}"
+      },
+      "every": 60,
+      "fields": {
+        "value": {
+          "path": "state",
+          "type": "number"
+        },
+        "name": {
+          "path": "attributes.friendly_name",
+          "type": "text"
+        },
+        "unit": {
+          "path": "attributes.unit_of_measurement",
+          "type": "text"
+        },
+        "changed": {
+          "path": "last_changed",
+          "type": "date"
+        }
+      }
+    },
+    "second": {
+      "http": "{{settings.homeAssistant}}/api/states/{{settings.second}}",
+      "headers": {
+        "Authorization": "Bearer {{settings.token}}"
+      },
+      "every": 60,
+      "fields": {
+        "value": {
+          "path": "state",
+          "type": "number"
+        },
+        "name": {
+          "path": "attributes.friendly_name",
+          "type": "text"
+        },
+        "unit": {
+          "path": "attributes.unit_of_measurement",
+          "type": "text"
+        },
+        "changed": {
+          "path": "last_changed",
+          "type": "date"
+        }
+      }
+    }
+  },
+  "root": {
+    "vstack": [
+      {
+        "hstack": [
+          {
+            "icon": "house",
+            "size": 20,
+            "weight": "bold"
+          },
+          {
+            "text": "Home",
+            "size": 18,
+            "weight": "bold",
+            "caps": true
+          }
+        ],
+        "spacing": 8
+      },
+      {
+        "if": "first.stale",
+        "then": {
+          "text": "{{settings.first}}: not answering",
+          "size": 20,
+          "weight": "semibold",
+          "lines": 2
+        },
+        "else": {
+          "vstack": [
+            {
+              "text": "{{first.name}}",
+              "size": 18,
+              "weight": "semibold",
+              "caps": true,
+              "lines": 1,
+              "minScale": 0.7
+            },
+            {
+              "hstack": [
+                {
+                  "icon": "thermometer",
+                  "size": 36,
+                  "weight": "bold"
+                },
+                {
+                  "text": "{{first.value}} {{first.unit}}",
+                  "size": 52,
+                  "weight": "bold",
+                  "lines": 1,
+                  "minScale": 0.5
+                }
+              ],
+              "spacing": 10,
+              "align": "center"
+            }
+          ],
+          "spacing": 2
+        }
+      },
+      {
+        "rule": 2
+      },
+      {
+        "if": "second.stale",
+        "then": {
+          "text": "{{settings.second}}: not answering",
+          "size": 20,
+          "weight": "semibold",
+          "lines": 2
+        },
+        "else": {
+          "vstack": [
+            {
+              "text": "{{second.name}}",
+              "size": 18,
+              "weight": "semibold",
+              "caps": true,
+              "lines": 1,
+              "minScale": 0.7
+            },
+            {
+              "hstack": [
+                {
+                  "icon": "drop",
+                  "size": 36,
+                  "weight": "bold"
+                },
+                {
+                  "text": "{{second.value}} {{second.unit}}",
+                  "size": 52,
+                  "weight": "bold",
+                  "lines": 1,
+                  "minScale": 0.5
+                }
+              ],
+              "spacing": 10,
+              "align": "center"
+            }
+          ],
+          "spacing": 2
+        }
+      },
+      {
+        "spacer": 0
+      }
+    ],
+    "spacing": 12,
+    "padding": 22
+  }
+}

@@ -1,0 +1,250 @@
+{
+  "format": "inkface/2",
+  "id": "dev.inkdesk.hub.printer",
+  "name": "3D printer",
+  "author": "InkDesk",
+  "version": 1,
+  "description": "A Klipper printer through Moonraker: what it's printing, how far along, and its temperatures.",
+  "settings": [
+    {
+      "id": "moonraker",
+      "kind": "url",
+      "name": "Moonraker address"
+    },
+    {
+      "id": "apiKey",
+      "kind": "secret",
+      "name": "API key (if Moonraker asks for one)"
+    }
+  ],
+  "sources": {
+    "printer": {
+      "http": "{{settings.moonraker}}/printer/objects/query?print_stats&display_status&extruder&heater_bed",
+      "headers": {
+        "X-Api-Key": "{{settings.apiKey}}"
+      },
+      "every": 30,
+      "fields": {
+        "state": {
+          "path": "result.status.print_stats.state",
+          "type": "text",
+          "map": {
+            "standby": "Idle",
+            "printing": "Printing",
+            "paused": "Paused",
+            "complete": "Done",
+            "cancelled": "Cancelled",
+            "error": "Error"
+          }
+        },
+        "busy": {
+          "path": "result.status.print_stats.state",
+          "type": "bool",
+          "map": {
+            "printing": true,
+            "paused": true
+          }
+        },
+        "file": {
+          "path": "result.status.print_stats.filename",
+          "type": "text"
+        },
+        "elapsed": {
+          "path": "result.status.print_stats.print_duration",
+          "type": "number"
+        },
+        "progress": {
+          "path": "result.status.display_status.progress",
+          "type": "number"
+        },
+        "percent": {
+          "path": "result.status.display_status.progress",
+          "type": "number",
+          "scale": 100
+        },
+        "nozzle": {
+          "path": "result.status.extruder.temperature",
+          "type": "number"
+        },
+        "nozzleTarget": {
+          "path": "result.status.extruder.target",
+          "type": "number"
+        },
+        "bed": {
+          "path": "result.status.heater_bed.temperature",
+          "type": "number"
+        },
+        "bedTarget": {
+          "path": "result.status.heater_bed.target",
+          "type": "number"
+        }
+      }
+    }
+  },
+  "root": {
+    "vstack": [
+      {
+        "hstack": [
+          {
+            "icon": "printer",
+            "size": 20,
+            "weight": "bold"
+          },
+          {
+            "if": "printer.stale",
+            "then": {
+              "text": "Printer",
+              "size": 18,
+              "weight": "bold",
+              "caps": true
+            },
+            "else": {
+              "text": "{{printer.state}}",
+              "size": 18,
+              "weight": "bold",
+              "caps": true
+            }
+          },
+          {
+            "spacer": 0
+          },
+          {
+            "if": "printer.busy",
+            "then": {
+              "text": "{{printer.elapsed:hm}}",
+              "size": 20,
+              "weight": "semibold"
+            }
+          }
+        ],
+        "spacing": 8
+      },
+      {
+        "if": "printer.stale",
+        "then": {
+          "vstack": [
+            {
+              "text": "Not answering",
+              "size": 40,
+              "weight": "bold"
+            },
+            {
+              "if": "printer.updated",
+              "then": {
+                "text": "Last heard from at {{printer.updated:time}}",
+                "size": 20
+              },
+              "else": {
+                "text": "Check its address in the hub's settings",
+                "size": 20
+              }
+            }
+          ],
+          "spacing": 8
+        },
+        "else": {
+          "if": "printer.busy",
+          "then": {
+            "vstack": [
+              {
+                "text": "{{printer.file}}",
+                "size": 22,
+                "weight": "semibold",
+                "lines": 1,
+                "minScale": 0.6
+              },
+              {
+                "text": "{{printer.percent:0}}%",
+                "size": 72,
+                "weight": "bold"
+              },
+              {
+                "progress": "{{printer.progress}}",
+                "height": 22
+              }
+            ],
+            "spacing": 10
+          },
+          "else": {
+            "text": "Nothing printing",
+            "size": 36,
+            "weight": "bold"
+          }
+        }
+      },
+      {
+        "spacer": 0
+      },
+      {
+        "rule": 2
+      },
+      {
+        "hstack": [
+          {
+            "hstack": [
+              {
+                "icon": "flame",
+                "size": 20
+              },
+              {
+                "hstack": [
+                  {
+                    "text": "{{printer.nozzle:temp}}°",
+                    "size": 20,
+                    "weight": "semibold"
+                  },
+                  {
+                    "if": "printer.nozzleTarget",
+                    "then": {
+                      "text": "/ {{printer.nozzleTarget:temp}}°",
+                      "size": 20,
+                      "weight": "semibold"
+                    },
+                    "else": {
+                      "text": "off",
+                      "size": 20,
+                      "weight": "semibold"
+                    }
+                  }
+                ],
+                "spacing": 6
+              }
+            ],
+            "spacing": 6
+          },
+          {
+            "hstack": [
+              {
+                "text": "Bed",
+                "size": 20,
+                "weight": "semibold"
+              },
+              {
+                "text": "{{printer.bed:temp}}°",
+                "size": 20,
+                "weight": "semibold"
+              },
+              {
+                "if": "printer.bedTarget",
+                "then": {
+                  "text": "/ {{printer.bedTarget:temp}}°",
+                  "size": 20,
+                  "weight": "semibold"
+                },
+                "else": {
+                  "text": "off",
+                  "size": 20,
+                  "weight": "semibold"
+                }
+              }
+            ],
+            "spacing": 6
+          }
+        ],
+        "spacing": 20
+      }
+    ],
+    "spacing": 12,
+    "padding": 22
+  }
+}

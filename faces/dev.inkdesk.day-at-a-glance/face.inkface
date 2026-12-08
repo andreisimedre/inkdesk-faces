@@ -1,0 +1,121 @@
+{
+  "format": "inkface/1",
+  "id": "dev.inkdesk.day-at-a-glance",
+  "name": "Day at a glance",
+  "author": "InkDesk",
+  "version": 1,
+  "description": "Today's weather, the next event and the top reminders.",
+  "settings": [
+    "temperatureUnit",
+    "use24Hour"
+  ],
+  "actions": [
+    "refreshNow",
+    "completeTopReminder"
+  ],
+  "updates": [
+    "every15Minutes",
+    "hourly"
+  ],
+  "bindings": {
+    "w": "weather.now",
+    "ev": "calendar.nextEvent"
+  },
+  "root": {
+    "vstack": [
+      {
+        "text": "{{now:EEE d MMM}}",
+        "size": 17,
+        "caps": true,
+        "weight": "heavy",
+        "font": "mono"
+      },
+      {
+        "hstack": [
+          {
+            "icon": "{{w.symbol}}",
+            "size": 40,
+            "weight": "bold"
+          },
+          {
+            "text": "{{w.temperature:temp}}°",
+            "size": 46,
+            "weight": "bold",
+            "font": "mono"
+          },
+          {
+            "vstack": [
+              {
+                "text": "{{w.condition}}",
+                "size": 18,
+                "weight": "semibold"
+              },
+              {
+                "text": "H {{w.high:temp}}°  L {{w.low:temp}}°",
+                "size": 16
+              }
+            ],
+            "spacing": 2
+          }
+        ],
+        "spacing": 12
+      },
+      {
+        "box": {
+          "if": "ev",
+          "then": {
+            "vstack": [
+              {
+                "text": "{{ev.start:time}}–{{ev.end:time}}",
+                "size": 17,
+                "weight": "bold",
+                "color": "white",
+                "font": "mono"
+              },
+              {
+                "text": "{{ev.title}}",
+                "size": 22,
+                "weight": "semibold",
+                "color": "white",
+                "lines": 1
+              }
+            ],
+            "spacing": 2
+          },
+          "else": {
+            "text": "No more events today",
+            "size": 20,
+            "weight": "semibold",
+            "color": "white"
+          }
+        },
+        "fill": "black",
+        "radius": 8,
+        "padding": 10,
+        "wide": true
+      },
+      {
+        "each": "reminders.open.top",
+        "max": 3,
+        "spacing": 4,
+        "item": {
+          "hstack": [
+            {
+              "icon": "circle",
+              "size": 14,
+              "weight": "bold"
+            },
+            {
+              "text": "{{item.title}}",
+              "size": 18,
+              "lines": 1
+            }
+          ],
+          "spacing": 8
+        }
+      }
+    ],
+    "spacing": 10,
+    "padding": 20
+  }
+}

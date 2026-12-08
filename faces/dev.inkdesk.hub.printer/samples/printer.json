@@ -1,0 +1,19 @@
+{
+  "result": {
+    "eventtime": 578243.57824499,
+    "status": {
+      "print_stats": {
+        "filename": "benchy_0.2mm_PLA_1h12m.gcode",
+        "total_duration": 1890.4,
+        "print_duration": 1772.1,
+        "filament_used": 2310.6,
+        "state": "printing",
+        "message": "",
+        "info": { "total_layer": 240, "current_layer": 101 }
+      },
+      "display_status": { "progress": 0.4237, "message": null },
+      "extruder": { "temperature": 209.8, "target": 210.0, "power": 0.41 },
+      "heater_bed": { "temperature": 59.9, "target": 60.0, "power": 0.22 }
+    }
+  }
+}

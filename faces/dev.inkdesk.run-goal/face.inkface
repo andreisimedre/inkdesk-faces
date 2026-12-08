@@ -1,0 +1,88 @@
+{
+  "format": "inkface/1",
+  "id": "dev.inkdesk.run-goal",
+  "name": "Run goal",
+  "author": "InkDesk",
+  "version": 1,
+  "description": "This week's distance against your goal, as one big bar.",
+  "settings": [
+    "weeklyGoal",
+    "weekStart"
+  ],
+  "actions": [
+    "refreshNow"
+  ],
+  "updates": [
+    "onChange",
+    "hourly"
+  ],
+  "defaults": {
+    "update": "onChange",
+    "buttonA": "nothing",
+    "weeklyGoalKm": 25
+  },
+  "bindings": {
+    "wk": "health.run.week"
+  },
+  "root": {
+    "if": "wk",
+    "then": {
+      "vstack": [
+        {
+          "text": "Run goal",
+          "size": 17,
+          "caps": true,
+          "weight": "heavy"
+        },
+        {
+          "spacer": 0
+        },
+        {
+          "text": "{{wk.distanceKm:1}} / {{options.weeklyGoalKm}} km",
+          "size": 52,
+          "weight": "bold",
+          "minScale": 0.5,
+          "lines": 1
+        },
+        {
+          "progress": "{{wk.distanceKm}}",
+          "max": "{{options.weeklyGoalKm}}",
+          "height": 34
+        },
+        {
+          "text": "{{wk.runs}} runs since {{wk.weekStart:EEE d}}",
+          "size": 20,
+          "weight": "medium"
+        },
+        {
+          "spacer": 0
+        }
+      ],
+      "spacing": 12,
+      "padding": 22
+    },
+    "else": {
+      "vstack": [
+        {
+          "text": "Run goal",
+          "size": 17,
+          "caps": true,
+          "weight": "heavy"
+        },
+        {
+          "spacer": 0
+        },
+        {
+          "text": "Allow Apple Health to show your runs",
+          "size": 26,
+          "weight": "semibold",
+          "lines": 3
+        },
+        {
+          "spacer": 0
+        }
+      ],
+      "padding": 22
+    }
+  }
+}

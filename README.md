@@ -1,0 +1,71 @@
+# InkDesk faces
+
+Faces for the InkDesk e-paper desk display, shared by the people who make them. The app's
+**Add page** shows this gallery; you can also browse it at
+<https://andreisimedre.github.io/inkdesk-faces/>.
+
+A face is one JSON file that says what to draw on the 400 × 300 screen: text, shapes, icons and
+the data they show. There are two kinds:
+
+- **`inkface/1`** faces are drawn by the phone, from data the app already has: the time, your
+  calendar and reminders, your runs, the weather.
+- **`inkface/2`** faces are drawn by an InkDesk hub on your network, from HTTP sources the face
+  names: a printer, a home server, a weather service.
+
+## Licence
+
+Every face here is dedicated to the public domain under [CC0 1.0](LICENSE). Anyone may use,
+change and share it, without asking and without credit. By opening a pull request that adds or
+changes a face, you dedicate your face to the public domain under CC0 too, and you confirm
+you're free to do so.
+
+## Sharing a face
+
+1. Make the face in the app or by hand, and check it draws the way you want.
+2. Pick an id for it, in reverse-DNS form, from a name you control or your GitHub user:
+   `io.github.yourname.my-face`. The id stays the face's for good.
+3. Add a folder named by the id:
+
+   ```
+   faces/io.github.yourname.my-face/
+     face.inkface        the face; its "id" is the folder's name, its "version" starts at 1
+     data.json           optional: sample data for the preview (inkface/1)
+     samples/<source>.json   inkface/2: a saved response for each source
+   ```
+
+   A hub face needs a sample for each of its sources: the preview is drawn from them, since
+   nothing here fetches. Keep anything personal out of them: keys, addresses, names, exact
+   locations.
+4. Open a pull request. CI checks the face, draws its preview and lists what it reads and the
+   hosts it connects to. A maintainer reads it, and merges it.
+
+To update a face, change its file and raise its `version`: the app offers the update to
+everyone who has it installed.
+
+## What CI checks
+
+`tools/check.sh` runs on every pull request, and you can run it yourself:
+
+- each face passes `inkface check`: the format, the limits, and a draw in under 1.5 s;
+- each folder is named by its face's id, and holds only `face.inkface`, `data.json` and
+  `samples/*.json`;
+- a changed face's `version` went up, and no face was removed or renamed;
+- every face draws, hub faces from their samples.
+
+CI runs the checks with a prebuilt `inkface` (`tools/get-inkface.sh` downloads it from this
+repository's releases and checks its SHA-256). It reads and draws faces only: it never connects
+to anything. The tool is built from InkDesk's renderer; the release lists the fonts and crates
+it includes, with their licences.
+
+## The index
+
+On every change to `main`, CI publishes the site to GitHub Pages: `index.json`, and each face's
+file and preview. The app reads `index.json`: for each face its id, name, author, description,
+version and format, its file and that file's SHA-256 (the app installs only a file that
+matches), its preview, categories worked out from what it reads, and the hosts it connects to
+and the settings it asks for. A face that has to be taken out goes into `pulled.json` with the reason, so the app can flag it
+where it's installed:
+
+```json
+[{ "id": "com.example.bad-face", "reason": "Sent its data to a host it didn't list." }]
+```
