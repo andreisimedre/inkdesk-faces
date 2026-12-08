@@ -11,12 +11,15 @@ the data they show. There are two kinds:
 - **`inkface/2`** faces are drawn by an InkDesk hub on your network, from HTTP sources the face
   names: a printer, a home server, a weather service.
 
+[FORMAT.md](FORMAT.md) describes the format: every node, the data a face can read, the limits
+and a hub face's sources.
+
 ## Licence
 
-Every face here is dedicated to the public domain under [CC0 1.0](LICENSE). Anyone may use,
-change and share it, without asking and without credit. By opening a pull request that adds or
-changes a face, you dedicate your face to the public domain under CC0 too, and you confirm
-you're free to do so.
+Every face here, and the format's description in FORMAT.md, is dedicated to the public domain
+under [CC0 1.0](LICENSE). Anyone may use, change and share them, without asking and without
+credit. By opening a pull request that adds or changes a face, you dedicate your face to the
+public domain under CC0 too, and you confirm you're free to do so.
 
 ## Sharing a face
 
