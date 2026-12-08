@@ -1,8 +1,7 @@
 # InkDesk faces
 
-Faces for the InkDesk e-paper desk display, shared by the people who make them. The app's
-**Add page** shows this gallery; you can also browse it at
-<https://andreisimedre.github.io/inkdesk-faces/>.
+Faces for the InkDesk e-paper desk display, shared by the people who make them. Browse them at
+<https://andreisimedre.github.io/inkdesk-faces/>; the app's **Add page** will show them too.
 
 A face is one JSON file that says what to draw on the 400 × 300 screen: text, shapes, icons and
 the data they show. There are two kinds:
@@ -44,7 +43,8 @@ everyone who has it installed.
 
 ## What CI checks
 
-`tools/check.sh` runs on every pull request, and you can run it yourself:
+`tools/check.sh` runs on every pull request. On x86_64 Linux you can run it yourself, after
+`tools/get-inkface.sh` (it needs `bash`, `jq` and `git`):
 
 - each face passes `inkface check`: the format, the limits, and a draw in under 1.5 s;
 - each folder is named by its face's id, and holds only `face.inkface`, `data.json` and
