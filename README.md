@@ -20,7 +20,9 @@ you're free to do so.
 
 ## Sharing a face
 
-1. Make the face in the app or by hand, and check it draws the way you want.
+1. Make the face in the app, in the [face editor](https://andreisimedre.github.io/inkdesk-faces/editor/)
+   or by hand, and check it draws the way you want. The editor draws it as the display would, from
+   the same sample data as the gallery, and lists the problems the app would refuse it for.
 2. Pick an id for it, in reverse-DNS form, from a name you control or your GitHub user:
    `io.github.yourname.my-face`. The id stays the face's for good.
 3. Add a folder named by the id:
@@ -59,11 +61,12 @@ it includes, with their licences.
 
 ## The index
 
-On every change to `main`, CI publishes the site to GitHub Pages: `index.json`, and each face's
-file and preview. The app reads `index.json`: for each face its id, name, author, description,
-version and format, its file and that file's SHA-256 (the app installs only a file that
-matches), its preview, categories worked out from what it reads, and the hosts it connects to
-and the settings it asks for. A face that has to be taken out goes into `pulled.json` with the reason, so the app can flag it
+On every change to `main`, CI publishes the site to GitHub Pages: `index.json`, each face's file
+and preview, and the face editor (`editor/`, which `tools/get-editor.sh` downloads from this
+repository's releases and checks against its SHA-256). The app reads `index.json`: for each
+face its id, name, author, description, version and format, its file and that file's SHA-256
+(the app installs only a file that matches), its preview, categories worked out from what it
+reads, and the hosts it connects to and the settings it asks for. A face that has to be taken out goes into `pulled.json` with the reason, so the app can flag it
 where it's installed:
 
 ```json
