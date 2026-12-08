@@ -7,9 +7,9 @@
 #   tools/get-editor.sh            after tools/check.sh, which builds site/
 set -eu
 cd "$(dirname "$0")/.."
-TAG=editor-0.1.0
-SHA256=8a82dc7ac83c88e9f36ed13a7edd1d95a71eddfccf29a322197dd849cb8a3dd3
-URL="https://github.com/andreisimedre/inkdesk-faces/releases/download/$TAG/inkdesk-editor-0.1.0.tar.gz"
+TAG=editor-0.1.1
+SHA256=be2e34f4145c0b7872dbe199233ff45b427bdac634030924f8bf3a3e17bb3792
+URL="https://github.com/andreisimedre/inkdesk-faces/releases/download/$TAG/inkdesk-editor-0.1.1.tar.gz"
 
 tmp="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/inkdesk-editor.tar.gz"
 curl -fsSL --retry 3 -o "$tmp" "$URL"
