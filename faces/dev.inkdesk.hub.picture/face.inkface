@@ -1,0 +1,61 @@
+{
+  "format": "inkface/2",
+  "id": "dev.inkdesk.hub.picture",
+  "name": "Picture",
+  "author": "InkDesk",
+  "version": 1,
+  "description": "A picture from an address on your network, filling the page: a camera's snapshot, or a page another program draws.",
+  "settings": [
+    {
+      "id": "address",
+      "kind": "url",
+      "name": "Picture address"
+    },
+    {
+      "id": "token",
+      "kind": "secret",
+      "name": "Token (if the address asks for one)"
+    }
+  ],
+  "sources": {
+    "picture": {
+      "image": "{{settings.address}}",
+      "headers": {
+        "Authorization": "Bearer {{settings.token}}"
+      },
+      "every": 900
+    }
+  },
+  "root": {
+    "zstack": [
+      {
+        "image": "picture",
+        "crop": true
+      },
+      {
+        "if": "picture.stale",
+        "then": {
+          "box": {
+            "if": "picture.updated",
+            "then": {
+              "text": "Not updated since {{picture.updated:time}}",
+              "size": 15,
+              "weight": "semibold",
+              "padding": 6
+            },
+            "else": {
+              "text": "Waiting for the picture",
+              "size": 15,
+              "weight": "semibold",
+              "padding": 6
+            }
+          },
+          "border": 2,
+          "radius": 6,
+          "padding": 10
+        }
+      }
+    ],
+    "align": "bottomLeading"
+  }
+}

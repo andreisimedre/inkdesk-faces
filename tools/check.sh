@@ -29,7 +29,10 @@ for dir in faces/*/; do
   while IFS= read -r -d '' other; do
     case "${other#"$dir"/}" in
       face.inkface|data.json|samples/*.json) ;;
-      *) fail "$other: a face's folder holds face.inkface, data.json and samples/*.json only" ;;
+      samples/*.png|samples/*.jpg|samples/*.jpeg)
+        # An image source's sample. inkface refuses one it can't read; keep the repository small.
+        [[ $(wc -c < "$other") -le 1048576 ]] || fail "$other: a sample picture is at most 1 MiB" ;;
+      *) fail "$other: a face's folder holds face.inkface, data.json, samples/*.json and sample pictures (.png, .jpg) only" ;;
     esac
   done < <(find "$dir" -type f -print0)
 done

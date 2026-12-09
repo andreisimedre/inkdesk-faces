@@ -36,11 +36,13 @@ public domain under CC0 too, and you confirm you're free to do so.
      data.json           optional: sample data for the preview (inkface/1)
      samples/<source>.json   inkface/2: a saved response for each source (for a pushed one, a push)
      samples/<source>.history.json   optional: the history a source's fields kept, for a chart
+     samples/<source>.png    for an image source, a picture instead (.png or .jpg, up to 1 MiB)
    ```
 
    A hub face needs a sample for each of its sources: the preview is drawn from them, since
    nothing here fetches. Keep anything personal out of them: keys, addresses, names, exact
-   locations. A face with a `chart` can add a sample history (each field and its
+   locations. An image source's sample is a picture you made and can share under CC0, not a
+   camera's view of a home. A face with a `chart` can add a sample history (each field and its
    values, oldest first, `null` for a missing one); without it the chart is empty.
 4. Open a pull request. CI checks the face, draws its preview and lists what it reads and the
    hosts it connects to. A maintainer reads it, and merges it.
@@ -54,8 +56,8 @@ everyone who has it installed.
 `tools/get-inkface.sh` (it needs `bash`, `jq` and `git`):
 
 - each face passes `inkface check`: the format, the limits, and a draw in under 1.5 s;
-- each folder is named by its face's id, and holds only `face.inkface`, `data.json` and
-  `samples/*.json`;
+- each folder is named by its face's id, and holds only `face.inkface`, `data.json`,
+  `samples/*.json` and sample pictures (`.png`, `.jpg`, up to 1 MiB);
 - a changed face's `version` went up, and no face was removed or renamed;
 - every face draws, hub faces from their samples.
 
