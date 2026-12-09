@@ -70,9 +70,10 @@ Unknown fields are refused, at every level, so a typo fails at import instead of
 
 ## Drawing
 
-The face is drawn at 400 × 300 points, one point per panel pixel, black on white, and sent as
-1-bit. The battery badge corner (x 280–400, y 0–20) is covered by the display's battery badge,
-so keep anything important out of it. Use sizes of at least 15 and lines of at least 2: thinner
+The face is drawn at 400 × 300 points, one point per panel pixel, black on white, and sent at
+the depth the display uses: 1 bit, or 2 bits (four grays) where the display takes them and gray
+pages are on. The battery badge corner (x 280–400, y 0–20) is covered by the display's battery
+badge, so keep anything important out of it. Use sizes of at least 15 and lines of at least 2: thinner
 strokes break up on the panel.
 
 A node is an object whose type is one of the keys below. The type key holds the node's main
@@ -87,7 +88,7 @@ value; the rest of the node's keys are its properties.
 | `progress` | template giving a number | `max` (number or template, default 1), `height` (8–60, default 22) |
 | `rule` | thickness (1–20) | `color`. A line across a `vstack`, or down an `hstack` |
 | `spacer` | minimum length (0–300) | |
-| `box` | node | `border` (0–20), `radius` (0–60), `fill` (`white` or `black`) |
+| `box` | node | `border` (0–20), `radius` (0–60), `fill` (a colour, default `white`) |
 | `if` | condition (see below) | `then` (node, required), `else` (node) |
 | `each` | data path to a list | `item` (node, required), `max` (1–10, default 3), `spacing` (0–200, default 6). Draws `item` once per element, stacked down the page |
 
@@ -101,7 +102,13 @@ The other properties take these values:
 
 - **`weight`**: `regular`, `medium`, `semibold`, `bold`, `heavy` or `black`.
 - **`font`**: `sans`, `mono`, `serif` or `rounded`.
-- **`color`**: `black` (default) or `white`, for drawing on a black `box`.
+- **`color`** and `fill`: `black`, `dark`, `light` or `white`. `color` defaults to `black`; use
+  `white` on a black or dark `box`. `dark` and `light` are the panel's two grays at 2 bits. At
+  1 bit a face must still read, so there `dark` and `light` text, icons, clocks and rules draw
+  black, a `dark` fill draws black and a `light` fill white. Avoid `white` on `light`: at 1 bit
+  it vanishes. The device clock's digits are always 1 bit, so a `dark` or `light` `clock`
+  shows black digits. (The grays were added in December 2026: an older app or hub refuses a
+  face that uses them.)
 - **`align`** on `text` and `clock`: `leading`, `center` or `trailing`. It also makes the node take the full width.
 - **`align`** on stacks:
   - `vstack`: `leading` (default), `center` or `trailing`.

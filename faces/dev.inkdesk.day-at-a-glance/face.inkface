@@ -3,7 +3,7 @@
   "id": "dev.inkdesk.day-at-a-glance",
   "name": "Day at a glance",
   "author": "InkDesk",
-  "version": 1,
+  "version": 2,
   "description": "Today's weather, the next event and the top reminders.",
   "settings": [
     "temperatureUnit",
@@ -52,7 +52,8 @@
               },
               {
                 "text": "H {{w.high:temp}}°  L {{w.low:temp}}°",
-                "size": 16
+                "size": 16,
+                "color": "dark"
               }
             ],
             "spacing": 2
@@ -89,7 +90,7 @@
             "color": "white"
           }
         },
-        "fill": "black",
+        "fill": "dark",
         "radius": 8,
         "padding": 10,
         "wide": true
@@ -103,7 +104,8 @@
             {
               "icon": "circle",
               "size": 14,
-              "weight": "bold"
+              "weight": "bold",
+              "color": "dark"
             },
             {
               "text": "{{item.title}}",
