@@ -1,0 +1,94 @@
+{
+  "format": "inkface/2",
+  "id": "dev.inkdesk.hub.pushed-value",
+  "name": "Pushed value",
+  "author": "InkDesk",
+  "version": 1,
+  "description": "A number something pushes to the hub, such as a Home Assistant automation or a script, and its last 24 hours.",
+  "settings": [
+    {
+      "id": "title",
+      "kind": "text",
+      "name": "Title",
+      "default": "Outside"
+    }
+  ],
+  "sources": {
+    "reading": {
+      "pushed": true,
+      "every": 900,
+      "fields": {
+        "value": {
+          "path": "value",
+          "type": "number",
+          "history": {
+            "every": 1800,
+            "points": 48
+          }
+        },
+        "unit": {
+          "path": "unit",
+          "type": "text"
+        }
+      }
+    }
+  },
+  "root": {
+    "vstack": [
+      {
+        "hstack": [
+          {
+            "text": "{{settings.title}}",
+            "size": 18,
+            "weight": "bold",
+            "caps": true,
+            "lines": 1,
+            "minScale": 0.7
+          },
+          {
+            "spacer": 0
+          },
+          {
+            "text": "24 h",
+            "size": 16,
+            "weight": "semibold",
+            "color": "dark"
+          }
+        ]
+      },
+      {
+        "if": "reading.stale",
+        "then": {
+          "text": "Nothing pushed in the last 45 minutes",
+          "size": 20,
+          "weight": "semibold",
+          "lines": 2
+        },
+        "else": {
+          "text": "{{reading.value:1}} {{reading.unit}}",
+          "size": 56,
+          "weight": "bold",
+          "lines": 1,
+          "minScale": 0.5
+        }
+      },
+      {
+        "if": "reading.history.value",
+        "then": {
+          "chart": "reading.history.value",
+          "height": 120,
+          "fill": "light"
+        },
+        "else": {
+          "text": "The chart fills in as the hub runs, one point every half hour.",
+          "size": 16,
+          "color": "dark",
+          "lines": 2,
+          "height": 120
+        }
+      }
+    ],
+    "spacing": 10,
+    "padding": 22
+  }
+}
