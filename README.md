@@ -34,7 +34,7 @@ public domain under CC0 too, and you confirm you're free to do so.
    faces/io.github.yourname.my-face/
      face.inkface        the face; its "id" is the folder's name, its "version" starts at 1
      data.json           optional: sample data for the preview (inkface/1)
-     samples/<source>.json   inkface/2: a saved response for each source
+     samples/<source>.json   inkface/2: a saved response for each source (for a pushed one, a push)
      samples/<source>.history.json   optional: the history a source's fields kept, for a chart
    ```
 

@@ -261,7 +261,7 @@ seconds in the background for each display wake, and every page shares them.
 ## `inkface/2`: sources (hub pages)
 
 `"format": "inkface/2"` adds two things for faces the hub draws: settings of its own and
-**sources**, which fetch JSON over HTTP. The hub reads `inkface/2`; the app still reads only
+**sources**, which fetch JSON over HTTP or take values pushed to the hub. The hub reads `inkface/2`; the app still reads only
 `inkface/1`. Everything above holds, except that `inkface/2` doesn't refuse objects in `settings`
 or the `sources` field. Examples are the gallery's hub faces, in [`faces/`](faces/): the ones
 whose id starts with `dev.inkdesk.hub.`.
@@ -304,7 +304,8 @@ name a root already uses, such as `weather`):
 |---|---|
 | `http` | The address. It reads settings only, as `{{settings.id}}`. Its host is either written out in the face (`https://api.open-meteo.com/...`), or is a `url` setting at the very start, followed by a path. Other settings are percent-encoded where they appear |
 | `headers` | Optional, up to 8, also reading settings only. A header whose setting isn't set is left out. `Host`, `Content-Length`, `Transfer-Encoding` and `Connection` can't be set |
-| `every` | Seconds between fetches, 30 to 86400 |
+| `pushed` | `true` for a source whose values are sent to the hub, in place of `http` and `headers` (below, "Pushed sources") |
+| `every` | Seconds between fetches (for a pushed source, between pushes), 30 to 86400 |
 | `fields` | 1 to 24 values read from the response, each a name and `{ "path", "type", "scale", "map" }` |
 
 A field's `path` goes down the JSON from the top, with numbers picking list elements
@@ -318,6 +319,51 @@ Every source also has `updated` (a date: when it last answered) and `stale` (yes
 answered for three periods, or never has). `{ "if": "printer.stale", ... }` draws something
 better than old numbers; show `updated` as a time rather than as `relative`, which would redraw
 the page every minute.
+
+### Pushed sources
+
+A source can take values sent to the hub instead of fetching them: from a Home Assistant
+automation, an iOS Shortcut, a script or a service. It has `"pushed": true` in place of `http`
+and `headers`:
+
+```json
+"sources": {
+  "reading": {
+    "pushed": true,
+    "every": 900,
+    "fields": {
+      "value": { "path": "value", "type": "number" },
+      "unit": { "path": "unit", "type": "text" }
+    }
+  }
+}
+```
+
+Each push is a JSON body, read like a fetched response: its fields by `path`, `type`, `scale`
+and `map`, and a field it leaves out is missing. `every` is how often values are expected (30 to
+86400 seconds): the source is `stale` once none has come for three periods, and a field's
+`history` works as for a fetched source, one value per period from the pushes in it. So
+push at least once per `every`, on a timer rather than only when the value changes: a value that
+holds still for an hour is still worth a push. A pushed
+source connects to nothing, so the face lists no host for it. Pushed sources were added in
+December 2026: an older hub refuses a face that has one.
+
+A push goes to the hub's display port, with the page's **push token**:
+
+```bash
+curl -X POST http://inkdesk-hub.local:8452/api/v1/push/reading \
+  -H "Authorization: Bearer $TOKEN" -d '{"value": 4.5, "unit": "°C"}'
+```
+
+Each page has its own token, made in the InkDesk app on the page's screen (or with
+`inkdesk-hub push-token DEVICE SLOT` on the hub) and shown once; a new one replaces the old. It
+works while the page keeps its face, and goes only in the `Authorization` header. The body is
+JSON, up to 64 KiB, at most one push a second to a source. The hub answers `200` with
+`{"fields": 2, "of": 2}` (how many of the source's fields the push had), or `{"error": "..."}`
+with `401` (unknown token), `404` (no pushed source by that name), `400` (not JSON), `413` (too
+big) or `429` (too soon). It keeps the last values through a restart, and the display shows them
+at its next sync. This is plain HTTP on your own network: anyone who can see a push there can
+reuse its token.
 
 ### History and `chart`
 
