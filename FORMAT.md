@@ -91,6 +91,7 @@ value; the rest of the node's keys are its properties.
 | `box` | node | `border` (0–20), `radius` (0–60), `fill` (a colour, default `white`) |
 | `if` | condition (see below) | `then` (node, required), `else` (node) |
 | `each` | data path to a list | `item` (node, required), `max` (1–10, default 3), `spacing` (0–200, default 6). Draws `item` once per element, stacked down the page |
+| `image` | name of an `image` source | `crop`. `inkface/2` only: the source's picture (below, "Image sources") |
 
 Every node also takes:
 
@@ -261,7 +262,7 @@ seconds in the background for each display wake, and every page shares them.
 ## `inkface/2`: sources (hub pages)
 
 `"format": "inkface/2"` adds two things for faces the hub draws: settings of its own and
-**sources**, which fetch JSON over HTTP or take values pushed to the hub. The hub reads `inkface/2`; the app still reads only
+**sources**, which fetch JSON or pictures over HTTP or take values pushed to the hub. The hub reads `inkface/2`; the app still reads only
 `inkface/1`. Everything above holds, except that `inkface/2` doesn't refuse objects in `settings`
 or the `sources` field. Examples are the gallery's hub faces, in [`faces/`](faces/): the ones
 whose id starts with `dev.inkdesk.hub.`.
@@ -305,6 +306,7 @@ name a root already uses, such as `weather`):
 | `http` | The address. It reads settings only, as `{{settings.id}}`. Its host is either written out in the face (`https://api.open-meteo.com/...`), or is a `url` setting at the very start, followed by a path. Other settings are percent-encoded where they appear |
 | `headers` | Optional, up to 8, also reading settings only. A header whose setting isn't set is left out. `Host`, `Content-Length`, `Transfer-Encoding` and `Connection` can't be set |
 | `pushed` | `true` for a source whose values are sent to the hub, in place of `http` and `headers` (below, "Pushed sources") |
+| `image` | In place of `http`, the address of a picture, by the same rules (below, "Image sources"). Such a source has no `fields` |
 | `every` | Seconds between fetches (for a pushed source, between pushes), 30 to 86400 |
 | `fields` | 1 to 24 values read from the response, each a name and `{ "path", "type", "scale", "map" }` |
 
@@ -364,6 +366,46 @@ with `401` (unknown token), `404` (no pushed source by that name), `400` (not JS
 big) or `429` (too soon). It keeps the last values through a restart, and the display shows them
 at its next sync. This is plain HTTP on your own network: anyone who can see a push there can
 reuse its token.
+
+### Image sources
+
+A source can fetch a picture instead of JSON: a camera's snapshot, a chart another tool draws,
+or a whole page a service draws for InkDesk. It has `image` in place of `http`, an address by
+the same rules, and may have `headers`; it has no `fields`. An `image` node draws it:
+
+```json
+"sources": {
+  "camera": {
+    "image": "{{settings.address}}",
+    "headers": { "Authorization": "Bearer {{settings.token}}" },
+    "every": 900
+  }
+},
+"root": { "vstack": [
+  { "text": "Front door", "caps": true },
+  { "image": "camera", "crop": true },
+  { "if": "camera.stale", "then": { "text": "Not updated since {{camera.updated:time}}" } }
+] }
+```
+
+The address returns a PNG or JPEG, at most 4 MiB and 4096 pixels a side. The hub turns it to
+gray (transparency over white), and shrinks it to no larger than it needs to cover the page.
+The `image` node takes the room it is offered, as a `spacer` does, or the `width` and `height`
+it is given, whether or not a picture has come, so the page doesn't move when one does. It
+draws all of the picture, as large as fits and centred, with the rest of its room left as it
+was; with `"crop": true` it fills its room instead, centred, and cuts off what doesn't fit.
+Without a picture it draws nothing.
+
+The picture is dithered with the rest of the page, to black and white or to the four grays. A
+picture drawn for the page, 400 × 300 in black and white (or in the grays 0, 85, 170 and 255) in
+an `image` node that fills it, shows exactly as it is. A photo of the panel's own size isn't
+needed: the hub scales it. EXIF rotation isn't applied: send the picture the right way up.
+Keep a `clock` beside a picture, not over it: over one, each digit's dither runs into the
+picture, so the page can't use the device clock and is sent again every minute.
+
+The source has `updated` and `stale` as every source does. A new picture redraws the page; the
+same picture again doesn't. Image sources were added in December 2026: an older hub refuses a
+face that has one.
 
 ### History and `chart`
 
