@@ -319,6 +319,49 @@ answered for three periods, or never has). `{ "if": "printer.stale", ... }` draw
 better than old numbers; show `updated` as a time rather than as `relative`, which would redraw
 the page every minute.
 
+### History and `chart`
+
+A number field can keep its history: `"history": { "every": 900, "points": 48 }`. The hub then
+keeps one value per period of `every` seconds (900 to 86400, and at least the source's `every`),
+the average of what it fetched in that period, for the last `points` periods (2 to 96). Periods
+start on the clock (`every` 3600 is one per hour, on the hour); in the hub's time, UTC.
+
+The source's root then has `history`, holding a list of numbers for each such field, oldest
+first, always `points` long: `{{first.history.value}}`. A period still under way isn't in it, so
+the list changes once a period, and so does the page. A period with no answer, because the source
+failed or the hub wasn't running, is missing, never the value before it. A new page starts with
+every period missing; the history fills as the hub runs, and survives restarts (a period under
+way when the hub stops keeps only what it fetches after). It starts again when what the field
+measures changes: another face in the slot, another address or text setting in the source's
+`http`, or the field's `path`, `scale` or `map`. `history` is not a field name.
+
+`chart` draws such a list (only in `inkface/2`):
+
+```json
+{ "chart": "first.history.value", "style": "line", "height": 80, "fill": "light" }
+```
+
+| Property | Meaning |
+|---|---|
+| `chart` | A data path to a list of numbers |
+| `style` | `line` (default) or `bars` |
+| `height` | 20–200, default 60. It takes the full width |
+| `min`, `max` | The values at the bottom and top. By default the lowest and highest in the list (for `bars`, from 0 when every value is positive) |
+| `color` | The line or the bars, default `black`. Like text, `dark` and `light` draw black at 1 bit |
+| `fill` | For `line`: the area under it, default `white` (none). Like a box's fill |
+
+Values are spread evenly across the width, the newest on the right. A missing value leaves a gap:
+the line breaks, and the bar isn't drawn. Values outside `min` and `max` are cut off at them. With
+no values at all the chart draws nothing, keeping its size; `{ "if": "first.history.value" }`
+is true once the list has a value. The line is 2 points wide. In `each`, a missing value is
+missing like any other and draws as `–`.
+
+A gallery face keeps a sample history beside its sample response, in
+`samples/<source>.history.json`: each field and its values, oldest first, `null` for a missing
+one (`{ "value": [20.5, null, 21] }`). The preview, the gallery and the editor draw from it.
+
+History and `chart` were added in December 2026: an older hub refuses a face that uses them.
+
 **What the hub enforces:** a request goes only to the address built from the face and its
 settings, follows no redirects, and fails after 10 s or past 1 MiB. Its logs show the origin
 (`http://192.168.1.20:7125`), never the path, query or headers.

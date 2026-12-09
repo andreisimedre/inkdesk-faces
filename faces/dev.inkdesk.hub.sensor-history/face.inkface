@@ -1,0 +1,111 @@
+{
+  "format": "inkface/2",
+  "id": "dev.inkdesk.hub.sensor-history",
+  "name": "Sensor history",
+  "author": "InkDesk",
+  "version": 1,
+  "description": "A Home Assistant sensor and its last 24 hours, such as a room's temperature.",
+  "settings": [
+    "use24Hour",
+    {
+      "id": "homeAssistant",
+      "kind": "url",
+      "name": "Home Assistant address"
+    },
+    {
+      "id": "token",
+      "kind": "secret",
+      "name": "Long-lived access token"
+    },
+    {
+      "id": "sensor",
+      "kind": "text",
+      "name": "Sensor (entity id)"
+    }
+  ],
+  "sources": {
+    "sensor": {
+      "http": "{{settings.homeAssistant}}/api/states/{{settings.sensor}}",
+      "headers": {
+        "Authorization": "Bearer {{settings.token}}"
+      },
+      "every": 60,
+      "fields": {
+        "value": {
+          "path": "state",
+          "type": "number",
+          "history": {
+            "every": 1800,
+            "points": 48
+          }
+        },
+        "name": {
+          "path": "attributes.friendly_name",
+          "type": "text"
+        },
+        "unit": {
+          "path": "attributes.unit_of_measurement",
+          "type": "text"
+        }
+      }
+    }
+  },
+  "root": {
+    "vstack": [
+      {
+        "hstack": [
+          {
+            "text": "{{sensor.name}}",
+            "size": 18,
+            "weight": "bold",
+            "caps": true,
+            "lines": 1,
+            "minScale": 0.7
+          },
+          {
+            "spacer": 0
+          },
+          {
+            "text": "24 h",
+            "size": 16,
+            "weight": "semibold",
+            "color": "dark"
+          }
+        ]
+      },
+      {
+        "if": "sensor.stale",
+        "then": {
+          "text": "{{settings.sensor}}: not answering",
+          "size": 20,
+          "weight": "semibold",
+          "lines": 2
+        },
+        "else": {
+          "text": "{{sensor.value:1}} {{sensor.unit}}",
+          "size": 56,
+          "weight": "bold",
+          "lines": 1,
+          "minScale": 0.5
+        }
+      },
+      {
+        "if": "sensor.history.value",
+        "then": {
+          "chart": "sensor.history.value",
+          "height": 120,
+          "fill": "light"
+        },
+        "else": {
+          "text": "The chart fills in as the hub runs, one point every half hour.",
+          "size": 16,
+          "color": "dark",
+          "lines": 2,
+          "height": 120
+        }
+      }
+    ],
+    "spacing": 10,
+    "padding": 22
+  }
+}

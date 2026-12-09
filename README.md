@@ -35,11 +35,13 @@ public domain under CC0 too, and you confirm you're free to do so.
      face.inkface        the face; its "id" is the folder's name, its "version" starts at 1
      data.json           optional: sample data for the preview (inkface/1)
      samples/<source>.json   inkface/2: a saved response for each source
+     samples/<source>.history.json   optional: the history a source's fields kept, for a chart
    ```
 
    A hub face needs a sample for each of its sources: the preview is drawn from them, since
    nothing here fetches. Keep anything personal out of them: keys, addresses, names, exact
-   locations.
+   locations. A face with a `chart` can add a sample history (each field and its
+   values, oldest first, `null` for a missing one); without it the chart is empty.
 4. Open a pull request. CI checks the face, draws its preview and lists what it reads and the
    hosts it connects to. A maintainer reads it, and merges it.
 
