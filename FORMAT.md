@@ -261,11 +261,12 @@ seconds in the background for each display wake, and every page shares them.
 
 ## `inkface/2`: sources (hub pages)
 
-`"format": "inkface/2"` adds three things for faces the hub draws: settings of its own,
-**sources**, which fetch JSON or pictures over HTTP or take values pushed to the hub, and
-**buttons**, which send a request when a button is pressed on the page. The hub reads `inkface/2`; the app still reads only
+`"format": "inkface/2"` adds four things for faces the hub draws: settings of its own,
+**sources**, which fetch JSON or pictures over HTTP or take values pushed to the hub,
+**buttons**, which send a request when a button is pressed on the page, and **accounts**, which
+sign in to a service such as Strava. The hub reads `inkface/2`; the app still reads only
 `inkface/1`. Everything above holds, except that `inkface/2` doesn't refuse objects in `settings`
-or the `sources` and `buttons` fields. Examples are the gallery's hub faces, in [`faces/`](faces/): the ones
+or the `sources`, `buttons` and `accounts` fields. Examples are the gallery's hub faces, in [`faces/`](faces/): the ones
 whose id starts with `dev.inkdesk.hub.`.
 
 ```json
@@ -501,6 +502,73 @@ the display shows what the press did when it next syncs, which it does at once a
 `inkface check` and the gallery list each button and the host it sends to.
 
 Buttons were added in December 2026: an older hub refuses a face that has them.
+
+### Accounts
+
+A source can read a person's own data from a service they sign in to, such as their Strava
+activities. `accounts` names the service's OAuth 2.0 sign-in (the authorization code grant),
+and a source names the account it signs in with:
+
+```json
+"settings": [
+  { "id": "clientId", "kind": "text", "name": "Client ID (from your Strava API app)" },
+  { "id": "clientSecret", "kind": "secret", "name": "Client secret (from your Strava API app)" }
+],
+"accounts": {
+  "strava": {
+    "name": "Strava",
+    "authorize": "https://www.strava.com/oauth/authorize",
+    "token": "https://www.strava.com/oauth/token",
+    "revoke": "https://www.strava.com/oauth/revoke",
+    "scope": "read,activity:read",
+    "clientId": "{{settings.clientId}}",
+    "clientSecret": "{{settings.clientSecret}}"
+  }
+},
+"sources": {
+  "activities": {
+    "http": "https://www.strava.com/api/v3/athlete/activities?per_page=3",
+    "account": "strava",
+    "every": 900,
+    "fields": { "name": { "path": "0.name", "type": "text" } }
+  }
+}
+```
+
+Up to 2 accounts, each named by its key (a letter then letters or digits), with:
+
+| Field | Meaning |
+|---|---|
+| `name` | The service, 1 to 40 characters. The app shows it, and so does the gallery |
+| `authorize` | The service's sign-in page, which the phone opens: an `https://` address written out in full, without settings |
+| `token` | Where the hub trades the code for tokens and refreshes them: `https://` written out in full, or `http://` to the hub's own machine (`127.0.0.1`, `localhost`, `[::1]`, for testing) |
+| `revoke` | Optional: where the hub sends a token it no longer wants, by `token`'s rules |
+| `scope` | What the face asks to read, as the service writes it, 1 to 200 characters |
+| `clientId` | The client ID of the person's own API app, usually `{{settings.id}}` of a text setting |
+| `clientSecret` | Exactly `{{settings.id}}` of a secret setting: the hub sends it only to `token` and `revoke` |
+
+A source with `account` gets the account's access token as `Authorization: Bearer`. Its `http`
+has its host written out, by `token`'s rules, so the token goes only where the face says; it
+can't have an `Authorization` header of its own, can't be pushed, and its history (below,
+"History and `chart`") covers 7 days at most. Buttons can't use an account.
+
+The person connects the account on the page's screen in the app: the hub makes the sign-in
+address, with a state that works once and for 10 minutes; the phone opens it, and the service
+sends the phone back to `inkdesk://localhost/account` with a code, which the app hands to the hub.
+The hub trades it for tokens using the client secret, which never leaves the hub, and keeps the
+tokens sealed with the key that seals its secrets. The app never sees a token. The service has to
+let that address through: Strava does when the API app's callback domain is `localhost`.
+
+The hub refreshes the access token within 5 minutes of its expiry, or once when the service
+answers `401`, and keeps the new refresh token before it uses the new access token. If the
+service refuses the refresh, the page is signed out: the hub forgets the tokens and what it
+fetched with them, and the source says to connect again. Values fetched with an account are kept
+7 days at most, as services such as Strava ask. Disconnecting in the app, removing the page or
+giving it another face revokes the tokens (at `revoke`, if the face has one) and forgets them
+and the data; moving the page keeps them. `inkface check` and the gallery list each account, its
+scope and the hosts its token is sent to.
+
+Accounts were added in December 2026: an older hub refuses a face that has them.
 
 **What the hub enforces:** a request goes only to the address built from the face and its
 settings, follows no redirects, and fails after 10 s or past 1 MiB. Its logs show the origin
