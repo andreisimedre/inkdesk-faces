@@ -3,7 +3,7 @@
   "id": "dev.inkdesk.hub.strava",
   "name": "Strava",
   "author": "InkDesk",
-  "version": 1,
+  "version": 2,
   "description": "Your last three Strava activities: distance, moving time and when. You sign in to Strava from the InkDesk app, with your own Strava API app.",
   "settings": [
     {
@@ -86,8 +86,7 @@
         "if": "activities.name2",
         "then": {
           "hstack": [
-            { "text": "{{activities.name2}}", "size": 16, "weight": "semibold", "lines": 1, "minScale": 0.7 },
-            { "spacer": 0 },
+            { "text": "{{activities.name2}}", "size": 16, "weight": "semibold", "lines": 1, "minScale": 0.7, "wide": true },
             { "text": "{{activities.km2:1}} km · {{activities.start2:EEE d}}", "size": 16, "weight": "semibold" }
           ],
           "spacing": 8
@@ -97,8 +96,7 @@
         "if": "activities.name3",
         "then": {
           "hstack": [
-            { "text": "{{activities.name3}}", "size": 16, "weight": "semibold", "lines": 1, "minScale": 0.7 },
-            { "spacer": 0 },
+            { "text": "{{activities.name3}}", "size": 16, "weight": "semibold", "lines": 1, "minScale": 0.7, "wide": true },
             { "text": "{{activities.km3:1}} km · {{activities.start3:EEE d}}", "size": 16, "weight": "semibold" }
           ],
           "spacing": 8
