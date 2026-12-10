@@ -549,7 +549,7 @@ Up to 2 accounts, each named by its key (a letter then letters or digits), with:
 
 A source with `account` gets the account's access token as `Authorization: Bearer`. Its `http`
 has its host written out, by `token`'s rules, so the token goes only where the face says; it
-can't have an `Authorization` header of its own, can't be pushed, and its history (below,
+can't have an `Authorization` header of its own, can't be pushed, and its history (above,
 "History and `chart`") covers 7 days at most. Buttons can't use an account.
 
 The person connects the account on the page's screen in the app: the hub makes the sign-in
