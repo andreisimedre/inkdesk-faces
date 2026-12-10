@@ -1,0 +1,96 @@
+{
+  "format": "inkface/2",
+  "id": "dev.inkdesk.hub.switch",
+  "name": "Switch",
+  "author": "InkDesk",
+  "version": 1,
+  "description": "A Home Assistant light or switch: whether it's on, and button A turns it on or off.",
+  "settings": [
+    {
+      "id": "homeAssistant",
+      "kind": "url",
+      "name": "Home Assistant address"
+    },
+    {
+      "id": "token",
+      "kind": "secret",
+      "name": "Long-lived access token"
+    },
+    {
+      "id": "entity",
+      "kind": "text",
+      "name": "Light or switch (entity id)"
+    }
+  ],
+  "sources": {
+    "switch": {
+      "http": "{{settings.homeAssistant}}/api/states/{{settings.entity}}",
+      "headers": {
+        "Authorization": "Bearer {{settings.token}}"
+      },
+      "every": 60,
+      "fields": {
+        "on": {
+          "path": "state",
+          "type": "bool",
+          "map": { "on": true, "off": false }
+        },
+        "name": {
+          "path": "attributes.friendly_name",
+          "type": "text"
+        }
+      }
+    }
+  },
+  "buttons": {
+    "a": {
+      "name": "Turn on or off",
+      "http": "{{settings.homeAssistant}}/api/services/homeassistant/toggle",
+      "headers": {
+        "Authorization": "Bearer {{settings.token}}"
+      },
+      "body": { "entity_id": "{{settings.entity}}" }
+    }
+  },
+  "root": {
+    "vstack": [
+      {
+        "hstack": [
+          { "icon": "house", "size": 20, "weight": "bold" },
+          { "text": "Home", "size": 18, "weight": "bold", "caps": true }
+        ],
+        "spacing": 8
+      },
+      {
+        "if": "switch.name",
+        "then": { "text": "{{switch.name}}", "size": 24, "weight": "semibold", "lines": 1, "minScale": 0.6 },
+        "else": { "text": "{{settings.entity}}", "size": 24, "weight": "semibold", "lines": 1, "minScale": 0.6 }
+      },
+      {
+        "if": "switch.stale",
+        "then": { "text": "Not answering", "size": 40, "weight": "bold" },
+        "else": {
+          "if": "switch.on",
+          "then": {
+            "hstack": [
+              { "icon": "bolt", "size": 56, "weight": "bold" },
+              { "text": "On", "size": 72, "weight": "bold" }
+            ],
+            "spacing": 12,
+            "align": "center"
+          },
+          "else": { "text": "Off", "size": 72, "weight": "bold" }
+        }
+      },
+      { "spacer": 0 },
+      { "rule": 2 },
+      {
+        "if": "action.error",
+        "then": { "text": "Couldn't turn it on or off ({{action.error}})", "size": 16, "weight": "semibold", "lines": 2 },
+        "else": { "text": "Press A to turn it on or off", "size": 16, "weight": "semibold" }
+      }
+    ],
+    "spacing": 10,
+    "padding": 22
+  }
+}

@@ -261,10 +261,11 @@ seconds in the background for each display wake, and every page shares them.
 
 ## `inkface/2`: sources (hub pages)
 
-`"format": "inkface/2"` adds two things for faces the hub draws: settings of its own and
-**sources**, which fetch JSON or pictures over HTTP or take values pushed to the hub. The hub reads `inkface/2`; the app still reads only
+`"format": "inkface/2"` adds three things for faces the hub draws: settings of its own,
+**sources**, which fetch JSON or pictures over HTTP or take values pushed to the hub, and
+**buttons**, which send a request when a button is pressed on the page. The hub reads `inkface/2`; the app still reads only
 `inkface/1`. Everything above holds, except that `inkface/2` doesn't refuse objects in `settings`
-or the `sources` field. Examples are the gallery's hub faces, in [`faces/`](faces/): the ones
+or the `sources` and `buttons` fields. Examples are the gallery's hub faces, in [`faces/`](faces/): the ones
 whose id starts with `dev.inkdesk.hub.`.
 
 ```json
@@ -449,6 +450,57 @@ A gallery face keeps a sample history beside its sample response, in
 one (`{ "value": [20.5, null, 21] }`). The preview, the gallery and the editor draw from it.
 
 History and `chart` were added in December 2026: an older hub refuses a face that uses them.
+
+### Buttons
+
+A button on a hub page can ask something on the network to do something: pause a print, turn a
+light on. `buttons` names, for a press, the request the hub sends:
+
+```json
+"buttons": {
+  "a": {
+    "name": "Turn on or off",
+    "http": "{{settings.homeAssistant}}/api/services/homeassistant/toggle",
+    "headers": { "Authorization": "Bearer {{settings.token}}" },
+    "body": { "entity_id": "{{settings.entity}}" }
+  },
+  "b": {
+    "name": "Pause or resume",
+    "if": "printer.paused",
+    "then": { "http": "{{settings.moonraker}}/printer/print/resume" },
+    "else": { "http": "{{settings.moonraker}}/printer/print/pause" }
+  }
+}
+```
+
+The keys are `a`, `b` and `knob` for a press, and `longA`, `longB` and `longKnob` for a press of
+0.8 s or more. Turning the knob always flips pages. A button has:
+
+| Field | Meaning |
+|---|---|
+| `name` | What it does, 1 to 40 characters. The app shows it, and so does the gallery |
+| `http` | The address, by a source's rules: the host written out in the face, or a `url` setting at the start |
+| `method` | `POST` (the default), `PUT` or `GET` |
+| `headers` | As a source's: up to 8, reading settings only |
+| `body` | JSON, sent as `application/json` (unless a header says otherwise). Its text may read settings: `"{{settings.entity}}"`. At most 2048 characters as written; a `GET` has none |
+| `if`, `then`, `else` | In place of `http`, `method`, `headers` and `body`: a condition, as in an `if` node, and the request to send when it holds (`then`) or not (`else`, optional: without it nothing is sent) |
+
+Only settings go into a request, never the page's data: a press can't carry what a source
+fetched anywhere. The condition may read the page's data, to choose between two requests, as
+above with a `map` that makes `printer.paused` a yes/no.
+
+A face with buttons has the root `action`: the last press, for 15 minutes after it. `name` is
+the button's, `ok` whether the request worked (a `2xx` answer), `at` when it was sent, and `error`
+why not (`503`, or why it couldn't connect), without the address's path or any secret. `{ "if": "action.error",
+... }` says that a press didn't work. A source can't be named `action` in a face with buttons.
+
+The hub sends the request when the display tells it of the press, at most 2 minutes after it,
+once even if the display tells it twice, one at a time per page, and gives up after 4 s. A
+request follows no redirects. Then it fetches the page's sources again and draws the page, so
+the display shows what the press did when it next syncs, which it does at once after a press.
+`inkface check` and the gallery list each button and the host it sends to.
+
+Buttons were added in December 2026: an older hub refuses a face that has them.
 
 **What the hub enforces:** a request goes only to the address built from the face and its
 settings, follows no redirects, and fails after 10 s or past 1 MiB. Its logs show the origin

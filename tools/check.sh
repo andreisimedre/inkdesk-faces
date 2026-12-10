@@ -70,8 +70,8 @@ if [[ ${#changed[@]} -gt 0 && -f site/index.json ]]; then
     echo
     echo "Previews are in the **previews** artifact below, with the index the gallery would publish."
     echo
-    echo "| Face | Version | Reads | Connects to | Settings |"
-    echo "|---|---|---|---|---|"
+    echo "| Face | Version | Reads | Connects to | Settings | Buttons |"
+    echo "|---|---|---|---|---|---|"
     for face in "${changed[@]}"; do
       id="${face#faces/}"; id="${id%/face.inkface}"
       # Text from the face is a stranger's: keep it to one cell, as code.
@@ -79,7 +79,7 @@ if [[ ${#changed[@]} -gt 0 && -f site/index.json ]]; then
         def cell: tostring | gsub("[\r\n|`]"; " ") | "`" + . + "`";
         def list: if length == 0 then "none" else map(cell) | join(", ") end;
         .faces[] | select(.id == $id) |
-        "| \(.name | cell) by \(.author | cell)<br>\(.id | cell) | \(.version) | \(.reads | list) | \(.hosts | list) | \(.settings | map("\(.id) (\(.kind))") | list) |"
+        "| \(.name | cell) by \(.author | cell)<br>\(.id | cell) | \(.version) | \(.reads | list) | \(.hosts | list) | \(.settings | map("\(.id) (\(.kind))") | list) | \(.buttons // [] | map("\(.button): \(.name)") | list) |"
       ' site/index.json
     done
   } >> "$SUMMARY"

@@ -44,8 +44,8 @@ public domain under CC0 too, and you confirm you're free to do so.
    locations. An image source's sample is a picture you made and can share under CC0, not a
    camera's view of a home. A face with a `chart` can add a sample history (each field and its
    values, oldest first, `null` for a missing one); without it the chart is empty.
-4. Open a pull request. CI checks the face, draws its preview and lists what it reads and the
-   hosts it connects to. A maintainer reads it, and merges it.
+4. Open a pull request. CI checks the face, draws its preview and lists what it reads, the
+   hosts it connects to and what its buttons do. A maintainer reads it, and merges it.
 
 To update a face, change its file and raise its `version`: the app offers the update to
 everyone who has it installed.
@@ -73,7 +73,7 @@ and preview, and the face editor (`editor/`, which `tools/get-editor.sh` downloa
 repository's releases and checks against its SHA-256). The app reads `index.json`: for each
 face its id, name, author, description, version and format, its file and that file's SHA-256
 (the app installs only a file that matches), its preview, categories worked out from what it
-reads, and the hosts it connects to and the settings it asks for. A face that has to be taken out goes into `pulled.json` with the reason, so the app can flag it
+reads, the hosts it connects to, the settings it asks for and what its buttons do. A face that has to be taken out goes into `pulled.json` with the reason, so the app can flag it
 where it's installed:
 
 ```json
