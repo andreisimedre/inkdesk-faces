@@ -2,8 +2,8 @@
 # Downloads the inkface tool CI runs, checks it is the build named here, and puts it on PATH.
 # A new build of the tool is a new release, and a change to this file.
 set -eu
-TAG=inkface-0.5.0
-SHA256=38056cb5f71f75a17970e6e391aea1bca1fb6d78d5fbb7ee68ef8faa504e66fb
+TAG=inkface-0.6.0
+SHA256=cedbe79871c97dd0de800d4e2e05e5e0f8d7f52fbb6f020d036802de7d22676e
 URL="https://github.com/andreisimedre/inkdesk-faces/releases/download/$TAG/inkface-x86_64-linux"
 
 dir="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/inkface-bin"
