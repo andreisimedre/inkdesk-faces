@@ -9,7 +9,8 @@ the data they show. There are two kinds:
 - **`inkface/1`** faces are drawn by the phone, from data the app already has: the time, your
   calendar and reminders, your runs, the weather.
 - **`inkface/2`** faces are drawn by an InkDesk hub on your network, from HTTP sources the face
-  names: a printer, a home server, a weather service.
+  names: a printer, a home server, a weather service, or a service you sign in to, such as
+  Strava.
 
 [FORMAT.md](FORMAT.md) describes the format: every node, the data a face can read, the limits
 and a hub face's sources.
@@ -42,10 +43,13 @@ public domain under CC0 too, and you confirm you're free to do so.
    A hub face needs a sample for each of its sources: the preview is drawn from them, since
    nothing here fetches. Keep anything personal out of them: keys, addresses, names, exact
    locations. An image source's sample is a picture you made and can share under CC0, not a
-   camera's view of a home. A face with a `chart` can add a sample history (each field and its
+   camera's view of a home. A source that signs in to an account reads someone's own data, so
+   its sample is made up: invented names, numbers and dates, never your own account's. A face
+   with a `chart` can add a sample history (each field and its
    values, oldest first, `null` for a missing one); without it the chart is empty.
 4. Open a pull request. CI checks the face, draws its preview and lists what it reads, the
-   hosts it connects to and what its buttons do. A maintainer reads it, and merges it.
+   hosts it connects to, what its buttons do and the services it signs in to. A maintainer reads
+   it, and merges it.
 
 To update a face, change its file and raise its `version`: the app offers the update to
 everyone who has it installed.
@@ -73,7 +77,8 @@ and preview, and the face editor (`editor/`, which `tools/get-editor.sh` downloa
 repository's releases and checks against its SHA-256). The app reads `index.json`: for each
 face its id, name, author, description, version and format, its file and that file's SHA-256
 (the app installs only a file that matches), its preview, categories worked out from what it
-reads, the hosts it connects to, the settings it asks for and what its buttons do. A face that has to be taken out goes into `pulled.json` with the reason, so the app can flag it
+reads, the hosts it connects to, the settings it asks for, what its buttons do and the services
+it signs in to (each with its scope and the hosts its token is sent to). A face that has to be taken out goes into `pulled.json` with the reason, so the app can flag it
 where it's installed:
 
 ```json

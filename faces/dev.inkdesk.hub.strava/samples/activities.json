@@ -1,0 +1,5 @@
+[
+  {"name": "Morning tempo run", "sport_type": "Run", "distance": 10240.0, "moving_time": 2915, "start_date": "2026-12-09T06:42:00Z"},
+  {"name": "Lunch ride", "sport_type": "Ride", "distance": 32650.0, "moving_time": 4380, "start_date": "2026-12-07T11:15:00Z"},
+  {"name": "Easy jog", "sport_type": "Run", "distance": 5120.0, "moving_time": 1830, "start_date": "2026-12-06T17:30:00Z"}
+]

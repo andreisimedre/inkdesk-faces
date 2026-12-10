@@ -1,0 +1,115 @@
+{
+  "format": "inkface/2",
+  "id": "dev.inkdesk.hub.strava",
+  "name": "Strava",
+  "author": "InkDesk",
+  "version": 1,
+  "description": "Your last three Strava activities: distance, moving time and when. You sign in to Strava from the InkDesk app, with your own Strava API app.",
+  "settings": [
+    {
+      "id": "clientId",
+      "kind": "text",
+      "name": "Client ID (from your Strava API app)"
+    },
+    {
+      "id": "clientSecret",
+      "kind": "secret",
+      "name": "Client secret"
+    }
+  ],
+  "accounts": {
+    "strava": {
+      "name": "Strava",
+      "authorize": "https://www.strava.com/oauth/authorize",
+      "token": "https://www.strava.com/oauth/token",
+      "revoke": "https://www.strava.com/oauth/revoke",
+      "scope": "read,activity:read",
+      "clientId": "{{settings.clientId}}",
+      "clientSecret": "{{settings.clientSecret}}"
+    }
+  },
+  "sources": {
+    "activities": {
+      "http": "https://www.strava.com/api/v3/athlete/activities?per_page=3",
+      "account": "strava",
+      "every": 900,
+      "fields": {
+        "name": { "path": "0.name", "type": "text" },
+        "km": { "path": "0.distance", "type": "number", "scale": 0.001 },
+        "moving": { "path": "0.moving_time", "type": "number" },
+        "start": { "path": "0.start_date", "type": "date" },
+        "name2": { "path": "1.name", "type": "text" },
+        "km2": { "path": "1.distance", "type": "number", "scale": 0.001 },
+        "start2": { "path": "1.start_date", "type": "date" },
+        "name3": { "path": "2.name", "type": "text" },
+        "km3": { "path": "2.distance", "type": "number", "scale": 0.001 },
+        "start3": { "path": "2.start_date", "type": "date" }
+      }
+    }
+  },
+  "root": {
+    "vstack": [
+      {
+        "hstack": [
+          { "icon": "figure.run", "size": 20, "weight": "bold" },
+          { "text": "Strava", "size": 18, "weight": "bold", "caps": true }
+        ],
+        "spacing": 8
+      },
+      {
+        "if": "activities.name",
+        "then": {
+          "vstack": [
+            { "text": "{{activities.name}}", "size": 22, "weight": "semibold", "lines": 1, "minScale": 0.6 },
+            {
+              "hstack": [
+                { "text": "{{activities.km:1}} km", "size": 44, "weight": "bold", "lines": 1, "minScale": 0.6 },
+                { "text": "{{activities.moving:hm}}", "size": 22, "weight": "semibold", "lines": 1 }
+              ],
+              "spacing": 14,
+              "align": "baseline"
+            },
+            { "text": "{{activities.start:EEE d MMM}}, {{activities.start:time}}", "size": 16, "weight": "semibold" }
+          ],
+          "spacing": 4
+        },
+        "else": {
+          "text": "Connect Strava on this page in the InkDesk app",
+          "size": 22,
+          "weight": "semibold",
+          "lines": 3
+        }
+      },
+      { "spacer": 0 },
+      { "rule": 2 },
+      {
+        "if": "activities.name2",
+        "then": {
+          "hstack": [
+            { "text": "{{activities.name2}}", "size": 16, "weight": "semibold", "lines": 1, "minScale": 0.7 },
+            { "spacer": 0 },
+            { "text": "{{activities.km2:1}} km · {{activities.start2:EEE d}}", "size": 16, "weight": "semibold" }
+          ],
+          "spacing": 8
+        }
+      },
+      {
+        "if": "activities.name3",
+        "then": {
+          "hstack": [
+            { "text": "{{activities.name3}}", "size": 16, "weight": "semibold", "lines": 1, "minScale": 0.7 },
+            { "spacer": 0 },
+            { "text": "{{activities.km3:1}} km · {{activities.start3:EEE d}}", "size": 16, "weight": "semibold" }
+          ],
+          "spacing": 8
+        }
+      },
+      {
+        "if": "activities.stale",
+        "then": { "text": "Strava isn't answering", "size": 14, "weight": "semibold" }
+      }
+    ],
+    "spacing": 8,
+    "padding": 22
+  }
+}
