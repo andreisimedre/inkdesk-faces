@@ -1,7 +1,9 @@
 # InkDesk faces
 
 Faces for the InkDesk e-paper desk display, shared by the people who make them. Browse them at
-<https://andreisimedre.github.io/inkdesk-faces/>; the app's **Add page** will show them too.
+<https://andreisimedre.github.io/inkdesk-faces/>, or in the app's **Add page › Faces gallery**. New to
+InkDesk? Start with [GETTING-STARTED.md](GETTING-STARTED.md): what works with your phone alone, and
+which faces need a hub.
 
 A face is one JSON file that says what to draw on the 400 × 300 screen: text, shapes, icons and
 the data they show. There are two kinds:
